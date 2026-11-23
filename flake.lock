@@ -106,12 +106,29 @@
         "type": "github"
       }
     },
+    "pgmcheck": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1783445500,
+        "narHash": "sha256-ujFWchwMCKyZpkD2o/DLpvF2+N2Pzp5V4oTXwXYh78c=",
+        "owner": "wuvt",
+        "repo": "wuvt-pgmcheck",
+        "rev": "bdb56e01e6db2b82aa45410468eda97b425a3de2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "wuvt",
+        "repo": "wuvt-pgmcheck",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "agenix": "agenix",
         "comin": "comin",
         "johnny-six": "johnny-six",
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": "nixpkgs_2",
+        "pgmcheck": "pgmcheck"
       }
     },
     "treefmt-nix": {

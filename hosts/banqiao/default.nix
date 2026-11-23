@@ -1,27 +1,27 @@
-{ config, ... }:
+{ ... }:
 {
 	imports = [
 		../../modules/base.nix
 		../../modules/disks.nix
 		../../modules/comin.nix
 		../../modules/openssh.nix
-		../../modules/users.nix
+		../../users/ladmin.nix
 		../../modules/hostkey.nix
-		../../modules/automation.nix
+		(import ../../modules/automation.nix {
+			alsaOutput = "plughw:CARD=ICUSBAUDIO7D,DEV=0";
+			basePath = "http://titanic.wuvt.vt.edu/automation";
+			trackmanUrl = "https://trackman-am.apps.wuvt.vt.edu/api/automation/log";
+			environmentFile = ../../secrets/am-johnny-six.env.age;
+		})
+		(import ../../modules/pgmcheck.nix {
+			alsaInput = "plughw:CARD=ICUSBAUDIO7D,DEV=0";
+			remoteArchiveUrl = "titanic.wuvt.vt.edu";
+			remoteArchivePath = "/fire/archive/pgmcheck/am";
+			remoteArchiveUser = "johnny-six";
+		})
 
 		./network.nix
 	];
 
-	age.secrets.am-trackman-password.file = ../../secrets/am-trackman-password.age;
-
-	systemd.services.johnny-six = {
-		environment = {
-			ALSA_OUTPUT = "plughw:CARD=ICUSBAUDIO7D,DEV=0";
-			BASE_PATH = "http://titanic.wuvt.vt.edu/automation";
-			TRACKMAN_URL = "https://trackman-am.apps.wuvt.vt.edu/api/automation/log";
-			PLAYLIST_API_URL = "";
-		};
-
-		serviceConfig.EnvironmentFile = config.age.secrets.am-trackman-password.path;
-	};
+	programs.ssh.knownHosts."titanic.wuvt.vt.edu".publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILFmwIKgUVEAgUEQ+C0NUaRH0coggYnEQSeJ/8ZNYuGl";
 }

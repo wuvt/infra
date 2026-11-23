@@ -6,7 +6,7 @@
 
 	users = {
 		mutableUsers = false;
-		
+
 		users.ladmin = {
 			isNormalUser = true;
 			description = "Local Administrator";

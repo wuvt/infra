@@ -12,6 +12,9 @@
 
 		johnny-six.url = "github:wuvt/johnny-six";
 		johnny-six.flake = false;
+
+		pgmcheck.url = "github:wuvt/wuvt-pgmcheck";
+		pgmcheck.flake = false;
 	};
 
 	outputs = inputs @ { self, nixpkgs, agenix, ... }:

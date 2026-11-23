@@ -20,5 +20,6 @@ hostKeySecrets
 // {
 	"secrets/iso-id.age".publicKeys = masterKeys;
 	"secrets/ladmin-password.age".publicKeys = masterKeys ++ hostKeys;
-	"secrets/am-trackman-password.age".publicKeys = masterKeys ++ [ (hostKey "banqiao") ];
+	"secrets/am-johnny-six.env.age".publicKeys = masterKeys ++ [ (hostKey "banqiao") ];
+	"secrets/j6-sshkey.age".publicKeys = masterKeys ++ [ (hostKey "banqiao") ];
 }
