@@ -27,12 +27,20 @@
 	in
 	{
 		nixosConfigurations =
-			nixpkgs.lib.genAttrs (builtins.attrNames (builtins.readDir ./hosts)) (
-				name:
-				nixpkgs.lib.nixosSystem {
-					specialArgs = { inherit inputs; };
-					modules = [ ./hosts/${name} { nixpkgs.pkgs = pkgs; } ];
-				}
+		let
+			hostNames = builtins.attrNames (builtins.readDir ./hosts);
+
+			host = name: extra: nixpkgs.lib.nixosSystem {
+				specialArgs = { inherit inputs; };
+				modules = [ ./hosts/${name} { nixpkgs.pkgs = pkgs; } ] ++ extra;
+			};
+		in
+			nixpkgs.lib.genAttrs hostNames (name: host name [ ./modules/boot-efi.nix ])
+			// nixpkgs.lib.listToAttrs (
+				map (name: {
+					name = "${name}-legacy";
+					value = host name [ ./modules/boot-legacy.nix ];
+				}) hostNames
 			)
 			// {
 				iso = nixpkgs.lib.nixosSystem {

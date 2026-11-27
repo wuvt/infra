@@ -33,6 +33,8 @@ nix build .#iso
 mount /dev/disk/by-label/nixos /mnt
 mkdir /mnt/boot
 mount -o umask=0077 /dev/disk/by-label/BOOT /mnt/boot
+#or on legacy boot, where there is no esp
+mount /dev/disk/by-label/nixos /mnt
 
 mkdir /mnt/etc
 age -d -j fido2-hmac /iso/infra/secrets/iso-id.age > /mnt/etc/iso-id
@@ -42,4 +44,6 @@ nixos-install --no-root-password --flake 'github:wuvt/infra#<hostname>'
 nixos-install --no-root-password --flake 'git+https://github.com/wuvt/infra#<hostname>'
 #or
 nixos-install --no-root-password --flake 'git+ssh://git@github.com/wuvt/infra#<hostname>'
+#or on legacy boot
+nixos-install --no-root-password --flake 'github:wuvt/infra#<hostname>-legacy'
 ```
