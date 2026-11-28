@@ -24,7 +24,14 @@
 			metaUrl = "https://www.wuvt.vt.edu";
 			mountPrefix = "wuvt";
 			trackmanUrl = "https://trackman-fm.apps.wuvt.vt.edu/api/playlists/latest_track";
+			metricsPort = 9101;
 			passwordFile = ../../secrets/fm-stream-password.age;
+		})
+
+		(import ../../modules/metrics.nix {
+			listenAddress = "192.168.0.67";
+			lanInterface = "enp2s0f1";
+			metricsPort = 9101;
 		})
 
 		./network.nix

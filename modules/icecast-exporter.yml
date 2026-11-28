@@ -1,0 +1,11 @@
+modules:
+  icecast:
+    metrics:
+      - name: icecast
+        type: object
+        help: Icecast mount statistics
+        path: '{.icestats.source[*]}'
+        labels:
+          mount: '{.listenurl}'
+        values:
+          listeners: '{.listeners}'

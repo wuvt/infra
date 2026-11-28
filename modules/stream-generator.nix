@@ -1,4 +1,4 @@
-{ sdpFile, aoipInterface, streamHost, streamPort, metaName, metaDescription, metaGenre, metaUrl, mountPrefix, trackmanUrl, trackmanPeriod ? 10, passwordFile }:
+{ sdpFile, aoipInterface, streamHost, streamPort, metaName, metaDescription, metaGenre, metaUrl, mountPrefix, trackmanUrl, trackmanPeriod ? 10, metricsPort, passwordFile }:
 { config, lib, pkgs, inputs, ... }:
 let
 	sdpLines = map (lib.removeSuffix "\r") (lib.splitString "\n" (builtins.readFile sdpFile));
@@ -48,6 +48,7 @@ in
 			MOUNT_PREFIX = mountPrefix;
 			TRACKMAN_URL = trackmanUrl;
 			TRACKMAN_PERIOD = "${toString trackmanPeriod}.";
+			METRICS_PORT = toString metricsPort;
 		};
 
 		serviceConfig = {
