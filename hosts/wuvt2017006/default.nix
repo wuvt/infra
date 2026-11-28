@@ -14,7 +14,8 @@
 			adminPasswordFile = ../../secrets/ladmin-password.age;
 		})
 		(import ../../modules/stream-generator.nix {
-			alsaInput = "plughw:CARD=USB,DEV=0";
+			sdpFile = ./optimod8700.sdp;
+			aoipInterface = "enp2s0f0";
 			streamHost = "localhost";
 			streamPort = 8000;
 			metaName = "WUVT-FM 90.7 Blacksburg, VA";
@@ -22,6 +23,7 @@
 			metaGenre = "College radio";
 			metaUrl = "https://www.wuvt.vt.edu";
 			mountPrefix = "wuvt";
+			trackmanUrl = "https://trackman-fm.apps.wuvt.vt.edu/api/playlists/latest_track";
 			passwordFile = ../../secrets/fm-stream-password.age;
 		})
 

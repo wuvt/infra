@@ -128,24 +128,7 @@
         "comin": "comin",
         "johnny-six": "johnny-six",
         "nixpkgs": "nixpkgs_2",
-        "pgmcheck": "pgmcheck",
-        "stream-generator": "stream-generator"
-      }
-    },
-    "stream-generator": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1790585738,
-        "narHash": "sha256-4bbT9t4NKUxG0dyRx7MNoaB6j8HopZ4L86G6n/6hn7s=",
-        "owner": "wuvt",
-        "repo": "stream-generator",
-        "rev": "916c07737adc636ff237c9058d2adf989eeb2f9b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "wuvt",
-        "repo": "stream-generator",
-        "type": "github"
+        "pgmcheck": "pgmcheck"
       }
     },
     "treefmt-nix": {

@@ -15,9 +15,6 @@
 
 		pgmcheck.url = "github:wuvt/wuvt-pgmcheck";
 		pgmcheck.flake = false;
-
-		stream-generator.url = "github:wuvt/stream-generator";
-		stream-generator.flake = false;
 	};
 
 	outputs = inputs @ { self, nixpkgs, agenix, ... }:
