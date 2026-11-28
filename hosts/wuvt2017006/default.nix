@@ -28,6 +28,10 @@
 			passwordFile = ../../secrets/fm-stream-password.age;
 		})
 
+		(import ../../modules/ptp.nix {
+			interface = "enp2s0f0";
+		})
+
 		(import ../../modules/metrics.nix {
 			listenAddress = "192.168.0.67";
 			lanInterface = "enp2s0f1";

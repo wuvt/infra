@@ -37,6 +37,10 @@ in
 	systemd.services.stream-generator = {
 		wants = [ "network-online.target" ];
 
+		# Not a requirement, since the outputs retry on their own, but starting
+		# first just means one failed connect per mount in the journal.
+		after = [ "icecast.service" ];
+
 		environment = {
 			SDP_FILE = "${sdpFile}";
 			STREAM_HOST = streamHost;
