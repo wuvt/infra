@@ -23,13 +23,20 @@
 			metaGenre = "College radio";
 			metaUrl = "https://www.wuvt.vt.edu";
 			mountPrefix = "wuvt";
-			trackmanUrl = "https://trackman-fm.apps.wuvt.vt.edu/api/playlists/latest_track";
 			metricsPort = 9101;
 			passwordFile = ../../secrets/fm-stream-password.age;
 		})
 
 		(import ../../modules/ptp.nix {
 			interface = "enp2s0f0";
+		})
+
+		(import ../../modules/pgmcheck.nix {
+			sdpFile = ./am-pgm.sdp;
+			aoipInterface = "enp2s0f0";
+			remoteArchiveUrl = "titanic.wuvt.vt.edu";
+			remoteArchivePath = "/fire/archive/pgmcheck/am";
+			remoteArchiveUser = "johnny-six";
 		})
 
 		(import ../../modules/metrics.nix {
@@ -40,4 +47,6 @@
 
 		./network.nix
 	];
+
+	programs.ssh.knownHosts."titanic.wuvt.vt.edu".publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILFmwIKgUVEAgUEQ+C0NUaRH0coggYnEQSeJ/8ZNYuGl";
 }

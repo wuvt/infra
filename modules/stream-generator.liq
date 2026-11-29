@@ -13,8 +13,6 @@ meta_description = environment.get("META_DESCRIPTION")
 meta_genre = environment.get("META_GENRE")
 meta_url = environment.get("META_URL")
 mount_prefix = environment.get("MOUNT_PREFIX")
-trackman_url = environment.get("TRACKMAN_URL")
-trackman_period = float_of_string(environment.get("TRACKMAN_PERIOD"))
 metrics_port = int_of_string(environment.get("METRICS_PORT"))
 
 # Only prometheus reads the metrics, and it runs on this host.
@@ -22,7 +20,7 @@ settings.harbor.bind_addrs := ["127.0.0.1"]
 
 # ffmpeg refuses the nested protocols of an sdp unless they are whitelisted, and
 # the optimod is the only clock in the chain, hence self_sync. The session name
-# of the sdp is dropped so it does not become the listeners' track title.
+# of the sdp is dropped because metadater owns the listeners' track metadata.
 aoip = input.ffmpeg(
     id="aoip",
     format="sdp",
@@ -60,48 +58,6 @@ def dbfs(level) =
     dB_of_lin(max(level, 0.000001))
 end
 
-# Nothing on the air chain knows what is on the air: the djs log their tracks in
-# trackman and automation posts to it, so the latest track is polled back from
-# there. Only changes are inserted, since every insertion is a metadata update
-# for the listeners.
-latest_track = ref(("", ""))
-latest_track_changes = ref(0)
-latest_track_at = ref(0.)
-trackman_errors = ref(0)
-
-def poll_latest_track() =
-    try
-        response = http.get(trackman_url, timeout=10.)
-
-        if response.status_code == 200 then
-            let json.parse (tracklog : {artist?: string, title?: string}) = response
-
-            artist = tracklog.artist ?? ""
-            title = tracklog.title ?? ""
-
-            if (artist, title) != latest_track() and (artist != "" or title != "") then
-                latest_track := (artist, title)
-                latest_track_changes := latest_track_changes() + 1
-                latest_track_at := time()
-                log(label="latest_track", "Artist=#{artist} Title=#{title}")
-                live.insert_metadata(new_track=false, [("artist", artist), ("title", title)])
-            end
-        else
-            trackman_errors := trackman_errors() + 1
-            log(label="latest_track", "trackman returned #{response.status_code}")
-        end
-    catch err do
-        trackman_errors := trackman_errors() + 1
-        log(label="latest_track", "#{err}")
-    end
-
-    trackman_period
-end
-
-if trackman_url != "" then
-    thread.run.recurrent(fast=false, delay=0., poll_latest_track)
-end
-
 def metrics(_) =
     http.response(
         content_type="text/plain; version=0.0.4",
@@ -117,15 +73,6 @@ stream_audio_peak_hold_dbfs #{dbfs(peak_held())}
 # HELP stream_aoip_connected Whether the rtp feed from the optimod is decoding.
 # TYPE stream_aoip_connected gauge
 stream_aoip_connected #{if aoip.is_ready() then 1 else 0 end}
-# HELP stream_latest_track_changes_total Metadata updates pushed to the mounts.
-# TYPE stream_latest_track_changes_total counter
-stream_latest_track_changes_total #{latest_track_changes()}
-# HELP stream_latest_track_timestamp_seconds Unix time of the last metadata update.
-# TYPE stream_latest_track_timestamp_seconds gauge
-stream_latest_track_timestamp_seconds #{latest_track_at()}
-# HELP stream_trackman_errors_total Failed trackman polls.
-# TYPE stream_trackman_errors_total counter
-stream_trackman_errors_total #{trackman_errors()}
 ")
 end
 

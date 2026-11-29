@@ -1,6 +1,10 @@
-{ alsaInput, remoteArchiveUrl, remoteArchivePath, remoteArchiveUser }:
-{ pkgs, inputs, ... }:
+{ sdpFile, aoipInterface, remoteArchiveUrl, remoteArchivePath, remoteArchiveUser }:
+{ lib, pkgs, inputs, ... }:
 let
+	sdpLines = map (lib.removeSuffix "\r") (lib.splitString "\n" (builtins.readFile sdpFile));
+	mediaLine = lib.findFirst (lib.hasPrefix "m=audio ") (throw "${builtins.baseNameOf sdpFile}: no m=audio line") sdpLines;
+	rtpPort = lib.toInt (lib.elemAt (lib.splitString " " mediaLine) 1);
+
 	pgmcheck = pkgs.stdenvNoCC.mkDerivation {
 		pname = "pgmcheck";
 		version = inputs.pgmcheck.shortRev;
@@ -11,8 +15,6 @@ let
 
 		installPhase = ''
 			install -d $out
-			install -m 0444 pgmcheck.liq $out/
-			install -m 0444 config_docker.liq $out/config.liq
 			install -m 0555 pgmcheck_move.sh $out/
 		'';
 	};
@@ -24,11 +26,16 @@ in
 
 	users.users.johnny-six.extraGroups = [ "liquidsoap" ];
 
-	services.liquidsoap.streams.pgmcheck = "${pgmcheck}/pgmcheck.liq";
+	services.liquidsoap.streams.pgmcheck = ./pgmcheck.liq;
+
+	networking.firewall.interfaces.${aoipInterface}.allowedUDPPorts = [ rtpPort ];
 
 	systemd.services.pgmcheck = {
+		wants = [ "network-online.target" ];
+		after = [ "network-online.target" ];
+
 		environment = {
-			ALSA_INPUT = alsaInput;
+			SDP_FILE = "${sdpFile}";
 			OUTPUT_PATH = outputPath;
 		};
 

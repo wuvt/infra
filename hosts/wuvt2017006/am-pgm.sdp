@@ -1,0 +1,8 @@
+v=0
+o=- 0 0 IN IP4 10.22.32.41
+s=AM PGM
+c=IN IP4 239.192.192.108/32
+t=0 0
+m=audio 50100 RTP/AVP 100
+a=rtpmap:100 L24/48000/2
+a=ptime:0.25

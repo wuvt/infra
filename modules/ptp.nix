@@ -21,16 +21,32 @@ let
 		# rather than the 2.1 of 1588-2019 that linuxptp sends by default.
 		ptp_minor_version	0
 
-		# No nic on this box timestamps in hardware, so the kernel timestamps
-		# and the system clock is the time source. The polling timeout has to be
-		# generous for software timestamps or transmits are logged as lost.
-		time_stamping		software
+		# Generous enough for the software fallback below, and harmless when
+		# the card stamps in hardware.
 		tx_timestamp_timeout	50
 
 		# Tai minus utc, unchanged since 2017.
 		utc_offset		37
 
 		summary_interval	6
+	'';
+
+	# A card that stamps in hardware is worth two orders of magnitude of
+	# accuracy, but a vm has none, so the mode follows the card.
+	hardwareStamping = pkgs.writeShellScript "ptp-hardware-stamping" ''
+		${pkgs.ethtool}/bin/ethtool -T ${interface} | grep -q hardware-transmit
+	'';
+
+	run = pkgs.writeShellScript "ptp4l" ''
+		if ${hardwareStamping}; then
+			stamping=hardware
+		else
+			stamping=software
+		fi
+
+		echo "using $stamping timestamping on ${interface}"
+
+		exec ${pkgs.linuxptp}/bin/ptp4l -f ${config} -i ${interface} --time_stamping "$stamping"
 	'';
 in
 {
@@ -42,7 +58,32 @@ in
 		after = [ "network-online.target" ];
 
 		serviceConfig = {
-			ExecStart = "${pkgs.linuxptp}/bin/ptp4l -f ${config} -i ${interface}";
+			ExecStart = "${run}";
+			Restart = "always";
+			RestartSec = 5;
+			ProtectHome = true;
+			PrivateTmp = true;
+		};
+	};
+
+	# With hardware stamping the announced time comes off the card, which is
+	# free running until something disciplines it.
+	systemd.services.phc2sys = {
+		description = "Discipline the aoip card's clock from the system clock";
+
+		wantedBy = [ "multi-user.target" ];
+		after = [ "ptp4l.service" ];
+		partOf = [ "ptp4l.service" ];
+
+		serviceConfig = {
+			# Nothing to discipline when the card stamps in software, and a
+			# failing condition skips the unit rather than failing it.
+			ExecCondition = "${hardwareStamping}";
+
+			# -w takes the utc offset from ptp4l, so the card holds tai while
+			# the system clock holds utc. Without it the time announced to the
+			# aoip network is wrong by the leap seconds.
+			ExecStart = "${pkgs.linuxptp}/bin/phc2sys -c ${interface} -s CLOCK_REALTIME -w";
 			Restart = "always";
 			RestartSec = 5;
 			ProtectHome = true;
