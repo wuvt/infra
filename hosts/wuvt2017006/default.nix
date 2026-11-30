@@ -31,7 +31,7 @@
 		(import ../../modules/automation.nix {
 			basePath = "http://titanic.wuvt.vt.edu/automation";
 			trackmanUrl = "https://trackman-am.apps.wuvt.vt.edu/api/automation/log";
-			streamAddress = "239.22.32.101";
+			streamAddress = "239.192.32.101";
 			environmentFile = ../../secrets/am-johnny-six.env.age;
 		})
 
