@@ -1,4 +1,4 @@
-{ hostname, mountPrefix, sourcePasswordFile, adminPasswordFile }:
+{ hostname, mountPrefix, sourcePasswordFile, adminPasswordFile, metadataPasswordFile }:
 { config, lib, pkgs, inputs, ... }:
 let
 	webroot = "/var/lib/icecast/web";
@@ -11,6 +11,7 @@ let
 
 	sourceSecret = lib.removeSuffix ".age" (builtins.baseNameOf sourcePasswordFile);
 	adminSecret = lib.removeSuffix ".age" (builtins.baseNameOf adminPasswordFile);
+	metadataSecret = lib.removeSuffix ".age" (builtins.baseNameOf metadataPasswordFile);
 in
 {
 	imports = [
@@ -21,6 +22,7 @@ in
 	age.secrets = {
 		${sourceSecret}.file = sourcePasswordFile;
 		${adminSecret}.file = adminPasswordFile;
+		${metadataSecret}.file = metadataPasswordFile;
 	};
 
 	services.icecast = {
@@ -53,6 +55,20 @@ in
 				user = "ladmin";
 				passwordFile = config.age.secrets.${adminSecret}.path;
 			};
+
+			# metadater runs off this box and only needs to set titles, so it gets
+			# a credential that can do nothing else.
+			roles = [{
+				name = "metadata";
+				user = "metadater";
+				passwordFile = config.age.secrets.${metadataSecret}.path;
+
+				acl = {
+					allow-method = "get";
+					allow-admin = "metadata";
+					deny-web = "*";
+				};
+			}];
 		};
 
 		extraConfig = ''

@@ -45,11 +45,20 @@ let
 		else
 			null;
 
-	credentials = lib.filterAttrs (_: file: file != null) {
+	credentials = lib.filterAttrs (_: file: file != null) ({
 		source-password = passwordFile "source-password" cfg.authentication.source;
 		relay-password = passwordFile "relay-password" cfg.authentication.relay;
 		admin-password = passwordFile "admin-password" cfg.authentication.admin;
-	};
+	} // lib.listToAttrs (map (role: {
+		name = "role-${role.name}";
+		value = role.passwordFile;
+	}) cfg.authentication.roles));
+
+	roleAttributes =
+		role:
+		lib.concatStrings (
+			lib.mapAttrsToList (name: value: " ${name}=\"${lib.escapeXML value}\"") role.acl
+		);
 
 	configBody = pkgs.writeText "icecast-body.xml" ''
 		<hostname>${cfg.hostname}</hostname>
@@ -83,11 +92,13 @@ let
 		${lib.concatMapStrings (name: ''
 			test -s "$CREDENTIALS_DIRECTORY/${name}"
 		'') (lib.attrNames credentials)}
+		# Also quotes, since a role's password is written as an xml attribute.
 		xml_escape() {
 		  local s=$1
 		  s=''${s//'&'/'&amp;'}
 		  s=''${s//'<'/'&lt;'}
 		  s=''${s//'>'/'&gt;'}
+		  s=''${s//'"'/'&quot;'}
 		  printf '%s' "$s"
 		}
 
@@ -108,6 +119,12 @@ let
 		  ''}
 		  printf '    <admin-user>%s</admin-user>\n' ${lib.escapeShellArg (lib.escapeXML cfg.authentication.admin.user)}
 		  printf '    <admin-password>%s</admin-password>\n' "$(secret admin-password)"
+		  ${lib.concatMapStrings (role: ''
+		    printf '    <role type="static"${roleAttributes role}>\n'
+		    printf '      <option name="username" value="%s"/>\n' ${lib.escapeShellArg (lib.escapeXML role.user)}
+		    printf '      <option name="password" value="%s"/>\n' "$(secret role-${role.name})"
+		    printf '    </role>\n'
+		  '') cfg.authentication.roles}
 		  printf '  </authentication>\n'
 		  cat ${configBody}
 		  printf '</icecast>\n'
@@ -233,6 +250,61 @@ in
 							root and is never copied into the Nix store.
 						'';
 					};
+				};
+
+				roles = lib.mkOption {
+					default = [ ];
+					example = lib.literalExpression ''
+						[{
+							name = "metadata";
+							user = "metadater";
+							passwordFile = "/run/secrets/icecast-metadata-password";
+							acl = {
+								allow-method = "get";
+								allow-admin = "metadata";
+								deny-web = "*";
+							};
+						}]
+					'';
+					description = ''
+						`<role type="static">`: users that exist alongside the source and admin
+						passwords, each limited to what its `acl` allows. Use these to hand out a
+						credential for one job, such as updating metadata, instead of sharing the
+						source or admin password.
+					'';
+					type = lib.types.listOf (lib.types.submodule {
+						options = {
+							name = lib.mkOption {
+								type = lib.types.str;
+								description = "Name of the role, used to label its credential.";
+							};
+
+							user = lib.mkOption {
+								type = lib.types.str;
+								description = "Username the client authenticates with.";
+							};
+
+							passwordFile = lib.mkOption {
+								type = lib.types.path;
+								description = ''
+									File containing the role's password.
+
+									It is read with systemd's `LoadCredential=`, so the file can be
+									owned by root and is never copied into the Nix store.
+								'';
+							};
+
+							acl = lib.mkOption {
+								type = lib.types.attrsOf lib.types.str;
+								default = { };
+								description = ''
+									Attributes set on the `<role>`, such as `allow-admin`,
+									`deny-web`, `allow-method` or `deny-all`. Anything not allowed
+									is denied.
+								'';
+							};
+						};
+					});
 				};
 			};
 

@@ -23,5 +23,6 @@ hostKeySecrets
 	"secrets/am-johnny-six.env.age".publicKeys = masterKeys ++ [ (hostKey "banqiao") ];
 	"secrets/j6-sshkey.age".publicKeys = masterKeys ++ [ (hostKey "wuvt2017006") ];
 	"secrets/fm-stream-password.age".publicKeys = masterKeys ++ [ (hostKey "wuvt2017006") ];
+	"secrets/metadater-password.age".publicKeys = masterKeys ++ [ (hostKey "wuvt2017006") ];
 	"secrets/ladmin-password.age".publicKeys = masterKeys ++ [ (hostKey "wuvt2017006") ];
 }

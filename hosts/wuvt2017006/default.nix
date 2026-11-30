@@ -12,6 +12,7 @@
 			mountPrefix = "wuvt";
 			sourcePasswordFile = ../../secrets/fm-stream-password.age;
 			adminPasswordFile = ../../secrets/ladmin-password.age;
+			metadataPasswordFile = ../../secrets/metadater-password.age;
 		})
 		(import ../../modules/stream-generator.nix {
 			sdpFile = ./optimod8700.sdp;
