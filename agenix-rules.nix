@@ -20,7 +20,7 @@ hostKeySecrets
 // {
 	"secrets/iso-id.age".publicKeys = masterKeys;
 	"secrets/ladmin-password-hash.age".publicKeys = masterKeys ++ hostKeys;
-	"secrets/am-johnny-six.env.age".publicKeys = masterKeys ++ [ (hostKey "banqiao") ];
+	"secrets/am-johnny-six.env.age".publicKeys = masterKeys ++ [ (hostKey "wuvt2017006") ];
 	"secrets/j6-sshkey.age".publicKeys = masterKeys ++ [ (hostKey "wuvt2017006") ];
 	"secrets/fm-stream-password.age".publicKeys = masterKeys ++ [ (hostKey "wuvt2017006") ];
 	"secrets/metadater-password.age".publicKeys = masterKeys ++ [ (hostKey "wuvt2017006") ];

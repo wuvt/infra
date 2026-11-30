@@ -28,6 +28,13 @@
 			passwordFile = ../../secrets/fm-stream-password.age;
 		})
 
+		(import ../../modules/automation.nix {
+			basePath = "http://titanic.wuvt.vt.edu/automation";
+			trackmanUrl = "https://trackman-am.apps.wuvt.vt.edu/api/automation/log";
+			streamAddress = "239.22.32.101";
+			environmentFile = ../../secrets/am-johnny-six.env.age;
+		})
+
 		(import ../../modules/ptp.nix {
 			interface = "enp2s0f0";
 		})
