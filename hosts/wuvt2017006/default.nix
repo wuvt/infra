@@ -28,10 +28,17 @@
 			passwordFile = ../../secrets/fm-stream-password.age;
 		})
 
+		(import ../../modules/aes67.nix {
+			interface = "enp2s0f0";
+			streamAddress = "239.192.32.101";
+			sessionName = "WUVT AM Automation";
+			sink = "am-auto";
+		})
+
 		(import ../../modules/automation.nix {
 			basePath = "http://titanic.wuvt.vt.edu/automation";
 			trackmanUrl = "https://trackman-am.apps.wuvt.vt.edu/api/automation/log";
-			streamAddress = "239.192.32.101";
+			sink = "am-auto";
 			environmentFile = ../../secrets/am-johnny-six.env.age;
 		})
 
