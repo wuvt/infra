@@ -1,4 +1,4 @@
-{ basePath, trackmanUrl, streamAddress, streamPort ? 5004, payloadType ? 98, environmentFile ? null }:
+{ basePath, trackmanUrl, streamAddress, streamPort ? 5004, payloadType ? 98, outputGain ? -12, environmentFile ? null }:
 { config, lib, pkgs, inputs, ... }:
 let
 	python = pkgs.python3.withPackages (ps: [ ps.requests ]);
@@ -60,6 +60,7 @@ in
 			STREAM_ADDRESS = streamAddress;
 			STREAM_PORT = toString streamPort;
 			PAYLOAD_TYPE = toString payloadType;
+			OUTPUT_GAIN = "${toString outputGain}.";
 		};
 
 		serviceConfig = lib.optionalAttrs (environmentFile != null) {
