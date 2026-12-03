@@ -26,6 +26,9 @@ radio = amplify(lin_of_dB(output_gain), radio)
 radio = limit(threshold=-1., radio)
 
 # Pipewire owns the aes67 side: it packetises against the card's ptp clock, so
-# the rtp timestamps are the media clock receivers play against. self_sync is
-# off because the ptp driven graph, not this output, is the clock.
-output.pulseaudio(device=aes67_sink, self_sync=false, radio)
+# the rtp timestamps are the media clock receivers play against. The writes to
+# it block, which is what paces this script: the clock the whole chain runs on
+# is the one the packets are stamped with, and there is no second one to drift
+# against. The sender sends nothing at all when it runs dry, so a drift here is
+# a hole in the stream.
+output.pulseaudio(device=aes67_sink, self_sync=true, radio)
