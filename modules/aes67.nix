@@ -1,5 +1,5 @@
 { interface, streamAddress, streamPort ? 5004, payloadType ? 98, packetTime ? "0.25", sessionName, sink ? "aes67-sink" }:
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 let
 	group = "pipewire.ptp";
 
@@ -122,6 +122,12 @@ in
 			];
 		};
 	};
+
+	# Pipewire reads its configuration once, at startup, and the drop in above
+	# is not part of the unit: without this a changed stream deploys and then
+	# does nothing at all until the daemon happens to be restarted by hand.
+	systemd.services.pipewire.restartTriggers = [ config.environment.etc.pipewire.source ];
+	systemd.services.pipewire-pulse.restartTriggers = [ config.environment.etc.pipewire.source ];
 
 	systemd.services.pipewire = {
 		# The sender has to be up whether or not anything is feeding it, so the

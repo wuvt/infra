@@ -34,6 +34,10 @@ in
 	systemd.services.johnny-six = {
 		wants = [ "network-online.target" ];
 		after = [ "network-online.target" "pipewire.service" ];
+
+		# The output lives in pipewire, so this goes down and comes back up
+		# with it rather than being left holding a dead device.
+		partOf = [ "pipewire.service" ];
 		path = [ python pkgs.curl ];
 
 		environment = {
