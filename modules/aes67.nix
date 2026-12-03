@@ -1,4 +1,4 @@
-{ interface, streamAddress, streamPort ? 5004, payloadType ? 98, sessionName, sink ? "aes67-sink" }:
+{ interface, streamAddress, streamPort ? 5004, payloadType ? 98, packetTime ? "0.25", sessionName, sink ? "aes67-sink" }:
 { pkgs, ... }:
 let
 	group = "pipewire.ptp";
@@ -38,7 +38,7 @@ let
 		"t=0 0"
 		"m=audio ${toString streamPort} RTP/AVP ${toString payloadType}"
 		"a=rtpmap:${toString payloadType} L24/48000/2"
-		"a=ptime:1"
+		"a=ptime:${packetTime}"
 		"a=mediaclk:direct=0"
 		"a=ts-refclk:ptp=traceable"
 		"a=recvonly"
@@ -79,10 +79,14 @@ in
 						"sess.name" = sessionName;
 						"sess.media" = "audio";
 
-						# One millisecond packets: 48 frames of 24 bit stereo,
-						# which is what every aes67 receiver takes.
-						"sess.min-ptime" = 1;
-						"sess.max-ptime" = 1;
+						# Quarter millisecond packets: 12 frames of 24 bit
+						# stereo, so 84 bytes of udp payload 4000 times a
+						# second. One millisecond is the aes67 interoperable
+						# value, but the ip-12 mixers hanging off the console
+						# blades only take a quarter, and wheatstone's own
+						# streams are a quarter throughout.
+						"sess.min-ptime" = packetTime;
+						"sess.max-ptime" = packetTime;
 
 						# No offset, so the timestamp is the media clock itself
 						# and matches the mediaclk:direct=0 in the sdp.
